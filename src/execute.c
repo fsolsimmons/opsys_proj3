@@ -1,7 +1,8 @@
 #include "execute.h"
+#include <string.h>
 
 int run_command(tokenlist *args) {
-  if (args->items[0] == "exit") {
+  if (strcmp(args->items[0], "exit") == 0) {
     return -1;
   }
   return 0;
