@@ -1,30 +1,85 @@
+#include "../include/bpb.h"
 #include "../include/execute.h"
 #include "../include/lexer.h"
 #include <stdio.h>
 
-void open_file(char *filename) {
-  // TODO: implement file opening here
-  // and error message for if file doesn't exist
+#define EXIT -1
+#define RW "r+"
 
-  char *path = "";
+// Name of the ISO
+char* fname;
+// currnet path inside the ISO
+char* path;
+// BIOS parameter block, note that any char* are in big endian
+BPB bpb;
 
-  while (1) {
-    printf("%s/%s>", filename, path);
+// Parses the bpb using fread, which makes any non char*
+// into little endian
+void parse_BPB(){
+    FILE* fp = fopen(fname,RW);
+    fread(&bpb, sizeof(BPB), 1, fp);
+    fclose(fp);
+}
+
+// Parses the BPB and prints various fields
+void info() {
+    parse_BPB();
+    printf("Bytes Per Sector: %i\n", bpb.BPB_BytsPerSec);
+    printf("Sectors Per Cluster: %i\n", bpb.BPB_SecPerClus);
+    printf("Total clusters in Data Region: %i\n", DataClusters);
+    printf("# of entries in one FAT: %i\n", FATSz / bpb.BPB_SecPerClus);
+    printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
+    printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
+}
+
+// "Mounts" the image (initializes data)
+bool mount() {
+    FILE* fp = fopen(fname, RW);
+    path = "/";
+
+    if (fp == NULL) {
+        printf("Error: %s does not exist", fname);
+        return false;
+    }
+
+    parse_BPB();
+
+    if (DataClusters < MinFAT32DataClus) {
+        printf("Error: %s is not a FAT32 image", fname);
+        return false;
+    }
+
+    fclose(fp);
+    return true;
+}
+
+// Unmounts the image (destructs data)
+// Close any open file pointers here
+void umount() {
+}
+
+// Displays the user prompt and handles the input
+int prompt() {
+    printf("%s/%s>", fname, path);
     tokenlist *tokens = get_command();
+    printf("\n");
     int result = run_command(tokens);
     free_tokens(tokens);
-    if (result == -1)
-      break;
-  }
+    return result;
 }
 
 int main(int argc, char **argv) {
-  if (argc != 2) {
-    printf("Error: No FAT32 File provided, expected: ./filesys [FAT32 ISO]");
-    return 1;
-  }
+    if (argc != 2) {
+        printf("Error: No FAT32 File provided, expected: ./filesys [FAT32 ISO]");
+        return -1;
+    }
+    fname = argv[1];
 
-  open_file(argv[1]);
+    if ( !mount() ) { return -1; }
+    info();
 
-  return 0;
+    while (prompt() != EXIT) {}
+
+    umount();
+    return 0;
 }
