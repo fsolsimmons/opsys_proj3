@@ -1,5 +1,5 @@
-#include "execute.h"
-#include "lexer.h"
+#include "../include/execute.h"
+#include "../include/lexer.h"
 #include <stdio.h>
 
 void open_file(char *filename) {

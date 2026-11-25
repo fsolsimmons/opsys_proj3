@@ -1,4 +1,4 @@
-#include "execute.h"
+#include "../include/execute.h"
 #include <string.h>
 
 int run_command(tokenlist *args) {
