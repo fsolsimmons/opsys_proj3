@@ -35,7 +35,7 @@ void info() {
 // "Mounts" the image (initializes data)
 bool mount() {
     FILE* fp = fopen(fname, RW);
-    path = "/";
+    path = "";
 
     if (fp == NULL) {
         printf("Error: %s does not exist", fname);
