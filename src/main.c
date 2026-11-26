@@ -27,7 +27,7 @@ void info() {
     printf("Bytes Per Sector: %i\n", bpb.BPB_BytsPerSec);
     printf("Sectors Per Cluster: %i\n", bpb.BPB_SecPerClus);
     printf("Total clusters in Data Region: %i\n", DataClusters);
-    printf("# of entries in one FAT: %i\n", FATSz / bpb.BPB_SecPerClus);
+    printf("# of entries in one FAT: %i\n", EntriesPerFat);
     printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
     printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
 }

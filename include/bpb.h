@@ -39,6 +39,7 @@ typedef struct __attribute__((packed)){
  * */
 // Minimum clusters in a FAT32 volume
 #define MinFAT32DataClus 65525
+#define Fat32BytesPerEntry 4
 // Count of sectors occupied by the root directory
 #define RootDirSectors ((bpb.BPB_RootEntCnt * 32 + bpb.BPB_BytsPerSec - 1) / bpb.BPB_BytsPerSec)
 #define FATSz (bpb.BPB_FATSz16 != 0 ? bpb.BPB_FATSz16 : bpb.BPB_FATSz32)
@@ -50,4 +51,5 @@ typedef struct __attribute__((packed)){
 #define DataSectors (TotSec - ReservedSectors + FATSectors + RootDirSectors)
 #define DataClusters (DataSectors / bpb.BPB_SecPerClus)
 #define SecToBytes(sec) (sec * bpb.BPB_BytsPerSec)
+#define EntriesPerFat SecToBytes(FATSz) / Fat32BytesPerEntry
 
