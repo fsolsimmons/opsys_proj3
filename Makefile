@@ -22,7 +22,7 @@ $(OBJ)/%.o: $(SRC)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 run: $(EXEC)
-	$(EXEC)
+	$(EXEC) fat32.img
 
 clean:
 	rm $(OBJ)/*.o $(EXEC)

@@ -1,6 +1,7 @@
 #include "../include/bpb.h"
 #include "../include/execute.h"
 #include "../include/lexer.h"
+#include "../include/snde.h"
 #include <stdio.h>
 
 #define EXIT -1
@@ -27,7 +28,7 @@ void info() {
     printf("Bytes Per Sector: %i\n", bpb.BPB_BytsPerSec);
     printf("Sectors Per Cluster: %i\n", bpb.BPB_SecPerClus);
     printf("Total clusters in Data Region: %i\n", DataClusters);
-    printf("# of entries in one FAT: %i\n", FATSz / bpb.BPB_SecPerClus);
+    printf("# of entries in one FAT: %i\n", EntriesPerFat);
     printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
     printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
 }
@@ -46,6 +47,7 @@ bool mount() {
 
     if (DataClusters < MinFAT32DataClus) {
         printf("Error: %s is not a FAT32 image", fname);
+        fclose(fp);
         return false;
     }
 
@@ -77,6 +79,18 @@ int main(int argc, char **argv) {
 
     if ( !mount() ) { return -1; }
     info();
+    //TEST printing more data...
+    printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+    printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+    printf("sizeofSNDE: %lu\n", sizeof(SNDE));
+    //TEST looking at root cluster entries...
+    FILE* fp = fopen(fname, RW);
+    fseek(fp, SecToBytes(FirstDataSec)+32*3, SEEK_SET);
+    SNDE ent;
+    fread(&ent, sizeof(SNDE), 1, fp);
+    fclose(fp);
+    printf("Entry name: %s\n", ent.DIR_Name);
+    printf("IsLongName?: %s\n\n", (ent.DIR_Attr & ATTR_LONG_NAME) ? "true" : "false");
 
     while (prompt() != EXIT) {}
 
