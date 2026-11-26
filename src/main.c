@@ -78,6 +78,9 @@ int main(int argc, char **argv) {
 
     if ( !mount() ) { return -1; }
     info();
+    //TEST
+    printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+    printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
 
     while (prompt() != EXIT) {}
 

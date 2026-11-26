@@ -47,7 +47,7 @@ typedef struct __attribute__((packed)){
 #define ReservedSectors (bpb.BPB_RsvdSecCnt)
 #define FirstFatSec (ReservedSectors)
 #define FATSectors (bpb.BPB_NumFATs * FATSz)
-#define FirstDataSec (ReservedSectors + FATSectors)
+#define FirstDataSec (ReservedSectors + FATSectors + RootDirSectors)
 #define DataSectors (TotSec - ReservedSectors + FATSectors + RootDirSectors)
 #define DataClusters (DataSectors / bpb.BPB_SecPerClus)
 #define SecToBytes(sec) (sec * bpb.BPB_BytsPerSec)
