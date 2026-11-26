@@ -1,6 +1,7 @@
 #include "../include/bpb.h"
 #include "../include/execute.h"
 #include "../include/lexer.h"
+#include "../include/snde.h"
 #include <stdio.h>
 
 #define EXIT -1
@@ -78,9 +79,18 @@ int main(int argc, char **argv) {
 
     if ( !mount() ) { return -1; }
     info();
-    //TEST
+    //TEST printing more data...
     printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
     printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+    printf("sizeofSNDE: %lu\n", sizeof(SNDE));
+    //TEST looking at root cluster entries...
+    FILE* fp = fopen(fname, RW);
+    fseek(fp, SecToBytes(FirstDataSec)+32*3, SEEK_SET);
+    SNDE ent;
+    fread(&ent, sizeof(SNDE), 1, fp);
+    fclose(fp);
+    printf("Entry name: %s\n", ent.DIR_Name);
+    printf("IsLongName?: %s\n\n", (ent.DIR_Attr & ATTR_LONG_NAME) ? "true" : "false");
 
     while (prompt() != EXIT) {}
 
