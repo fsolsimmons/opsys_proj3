@@ -46,6 +46,7 @@ bool mount() {
 
     if (DataClusters < MinFAT32DataClus) {
         printf("Error: %s is not a FAT32 image", fname);
+        fclose(fp);
         return false;
     }
 
