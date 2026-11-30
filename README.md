@@ -3,38 +3,38 @@
 [Description]
 
 ## Group Members
-- **John Doe**: jd19@fsu.edu
-- **Jane Smith**: js19@fsu.edu
-- **Alex Brown**: ab19@fsu.edu
+- **Niko Krinos**: jdk23e@fsu.edu
+- **Austin Works**: ???@fsu.edu
+- **Mason Simmons**: ???@fsu.edu
 ## Division of Labor
 
 ### Part 1: Mounting the Image
-- **Responsibilities**: [Description]
-- **Assigned to**: John Doe
+- **Responsibilities**: Mount the fat32 file system iso.
+- **Assigned to**: Austin Works
 
 ### Part 2: Navigation
-- **Responsibilities**: [Description]
-- **Assigned to**: Jane Smith
+- **Responsibilities**: Add `cd` and `ls` commands to navigate the files.
+- **Assigned to**: Niko Krinos
 
 ### Part 3: Create
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Responsibilities**: Add `mkdir` and `creat` to create files/directories.
+- **Assigned to**: Austin Works
 
 ### Part 4: Read
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Responsibilities**: Add `open` `close` `lsof` `lseek` `read` to read files/directories.
+- **Assigned to**: Mason Simmons
 
 ### Part 5: Update
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Responsibilities**: Add `write` and `mv` to update files/directories.
+- **Assigned to**: Mason Simmons
 
 ### Part 6: Delete
-- **Responsibilities**: [Description]
-- **Assigned to**: Jane Smith
+- **Responsibilities**: Add `rm` and `rmdir` to remove files/directories.
+- **Assigned to**: Niko Krinos
 
 ### Extra Credit
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Responsibilities**: Not Applicable.
+- **Assigned to**: Austin Works, Niko Krinos, Mason Simmons
 
 ## File Listing
 ```
@@ -42,11 +42,14 @@ filesys/
 │
 ├── src/
 │ ├── lexer.c
-│ └── ...
+│ ├── main.c
+│ └── execute.c
 │
 ├── include/
-│ └── lexer.h
-│ └── ...
+│ ├── lexer.h
+│ ├── bpb.h
+│ ├── execute.h
+│ └── snde.h
 │
 ├── README.md
 └── Makefile
