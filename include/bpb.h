@@ -51,6 +51,6 @@ typedef struct __attribute__((packed)) {
 #define FirstDataSec (ReservedSectors + FATSectors + RootDirSectors)
 #define DataSectors (TotSec - ReservedSectors + FATSectors + RootDirSectors)
 #define DataClusters (DataSectors / bpb.BPB_SecPerClus)
-#define SecToBytes(sec) (sec * bpb.BPB_BytsPerSec)
+#define SecToBytes(sec) ((sec) * bpb.BPB_BytsPerSec)
 #define EntriesPerFat SecToBytes(FATSz) / Fat32BytesPerEntry
 #define BytesPerClus bpb.BPB_BytsPerSec *bpb.BPB_SecPerClus

@@ -15,7 +15,13 @@ SNDE *get_directory_entries(FILE *fp, unsigned int cluster,
   unsigned int offset =
       SecToBytes(FirstDataSec + (cluster - 2) * bpb.BPB_SecPerClus);
 
+  // printf("Cluster: %u\n", cluster);
+  // printf("FirstDataSec: %u\n", FirstDataSec);
+  // printf("Calculated offset: %u\n", offset);
+
   fseek(fp, offset, SEEK_SET);
+
+  // printf("Actual file position: %ld\n", ftell(fp));
 
   SNDE *result = malloc(size);
 
@@ -31,10 +37,18 @@ SNDE *get_directory_entries(FILE *fp, unsigned int cluster,
       return NULL;
     }
 
+    // printf("Entry: %.11s (attr: 0x%02X)\n", entry.DIR_Name, entry.DIR_Attr);
+
+    if (entry.DIR_Name[0] == 0x00)
+      break;
+
     if (entry.DIR_Attr & ATTR_LONG_NAME)
       continue;
 
     if (entry.DIR_Attr & ATTR_VOLUME_ID)
+      continue;
+
+    if (entry.DIR_Name[0] == 0xE5)
       continue;
 
     result[*count] = entry;
@@ -47,6 +61,7 @@ SNDE *get_directory_entries(FILE *fp, unsigned int cluster,
 }
 
 // PLEASE FREE THE TABLE WHEN YOU ARE DONE
+// TODO: expand this to read multiple cluster long FATs
 uint32_t *fat(FILE *fp, unsigned int sector) {
 
   long orig_pos = ftell(fp);

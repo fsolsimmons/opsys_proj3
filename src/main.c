@@ -42,6 +42,9 @@ void list_directory() {
 
   SNDE *entries = get_directory_entries(fp, currentCluster, &count);
 
+  // printf("Current cluster: %u\n", currentCluster);
+  // printf("Entry Count: %u\n", count);
+
   if (entries) {
     if (currentCluster != bpb.BPB_RootClus)
       printf("../\n");
@@ -49,13 +52,15 @@ void list_directory() {
     printf("./\n");
 
     for (unsigned int i = 0; i < count; ++i) {
-      printf("%s\n", entries[i].DIR_Name);
+      printf("%.11s\n", entries[i].DIR_Name);
     }
 
     free(entries);
   } else {
     printf("Issue loading Directory");
   }
+
+  fclose(fp);
 }
 
 // change current directory
