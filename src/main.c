@@ -47,11 +47,6 @@ void list_cluster(unsigned int cluster) {
   // printf("Entry Count: %u\n", count);
 
   if (entries) {
-    if (cluster != bpb.BPB_RootClus)
-      printf("../\n");
-
-    printf("./\n");
-    fflush(stdout);
     printf("THIS IS PRINTING CLUSTER %u\n",cluster);
     fflush(stdout);
     char name[13];
@@ -89,7 +84,7 @@ void list_directory() {
         next_clus = table[cluster];
         list_cluster(cluster);
         cluster++;
-    } while (cluster < EntriesPerFat && next_clus != 0xFFFFFF8); 
+    } while (cluster < EntriesPerFat && next_clus < 0xFFFFFF8); 
 }
 
 // change current directory
@@ -141,6 +136,8 @@ void change_directory(char *new_directory) {
 
   sprintf(new_path, "%s%s%s", path, strlen(path) > 0 ? "/" : "", new_directory);
 
+  //printf("made it to fixing path state");
+  //fflush(stdout);
   free(path);
 
   path = new_path;
@@ -149,7 +146,8 @@ void change_directory(char *new_directory) {
 // "Mounts" the image (initializes data)
 bool mount() {
   FILE *fp = fopen(fname, RW);
-  path = "";
+  path = malloc(sizeof(char));
+  path[0] = '\0';
 
   if (fp == NULL) {
     printf("Error: %s does not exist", fname);
