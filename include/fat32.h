@@ -112,7 +112,7 @@ SNDE *get_directory_entries(FILE *fp, unsigned int cluster,
 // PLEASE FREE THE TABLE WHEN YOU ARE DONE
 // TODO: expand this to read multiple cluster long FATs
 uint32_t *fat(FILE *fp, unsigned int sector) {
-
+  printf("FAT table retrieval for sector %u\n",sector);
   long orig_pos = ftell(fp);
 
   if (orig_pos == -1)
@@ -143,11 +143,11 @@ uint32_t *fat(FILE *fp, unsigned int sector) {
   }
 
   fseek(fp, orig_pos, SEEK_SET);
-
+  printf("FAT table retrieval successful\n");
   return result;
 }
 
-unsigned int find_directory(FILE *fp, unsigned int cluster, char *name) {
+unsigned int find_directory(FILE *fp, unsigned int cluster, unsigned char *name) {
   unsigned int count;
   SNDE *entries = get_directory_entries(fp, cluster, &count);
 
@@ -172,7 +172,7 @@ unsigned int find_directory(FILE *fp, unsigned int cluster, char *name) {
     if(j == 0) temp[8] = '\0';
     else temp[j+1] = '\0';
 
-    if (strncmp(temp, name, 8) == 0 && (entries[i].DIR_Attr & ATTR_DIRECTORY)) {
+    if (strncmp((char*)temp, (char*)name, 8) == 0 && (entries[i].DIR_Attr & ATTR_DIRECTORY)) {
       unsigned int result =
           ((unsigned int)entries[i].DIR_FstClusHI << 16) |
           entries[i].DIR_FstClusLO; // OR the highest and lowest word of first

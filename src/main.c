@@ -52,9 +52,12 @@ void list_cluster(unsigned int cluster) {
 
     printf("./\n");
 
-    for (unsigned int i = 0; i < count; ++i) {
-      char *name = malloc(sizeof(char) * 11);
+    printf("THIS IS PRINTING CLUSTER %u",cluster);
 
+    for (unsigned int i = 0; i < count; ++i) {
+      printf("before char initialization");
+      char name[13];
+      printf("ran name function on entry %u",i);
       fix_short_name(entries[i].DIR_Name, name);
       if(entries[i].DIR_Attr & ATTR_DIRECTORY) name[8] = '\0';
       printf("%s\n", name);
@@ -71,18 +74,22 @@ void list_cluster(unsigned int cluster) {
 void list_directory() {
     FILE *fp = fopen(fname, RW);
     
-    uint32_t* table = fat(fp, bpb.BPB_HiddSec);
+    uint32_t* table = fat(fp, FirstFatSec);
 
     fclose(fp);
 
     if(table == NULL) return;
 
     unsigned int cluster = currentCluster;
-
-    while(table[cluster + 2] < EntriesPerFat) {
+    printf("Retrieving file directory for directory starting at cluster %u\n",cluster);
+    printf("Entries in table: %u\n",EntriesPerFat);
+    printf("FAT32 table entry at current cluster: %x\n",table[cluster]);
+    uint32_t next_clus;
+    do {
+        next_clus = table[cluster];
         list_cluster(cluster);
         cluster++;
-    }
+    } while (cluster < EntriesPerFat && next_clus != 0xFFFFFF8); 
 }
 
 // change current directory
