@@ -18,23 +18,26 @@ bool is_valid_entry(SNDE entry) {
 bool fix_short_name(char *input, unsigned char output[13]) {
   memset(output, ' ', 13);
 
-  printf("entered fix short name");
+  //printf("entered fix short name\n");
+  //fflush(stdout);
+  char name[9];
+  memset(name, ' ', 9);
+  char ext[4];
+  memset(ext, ' ', 4);
 
-  unsigned char name[9];
-  unsigned char ext[4];
-
-  printf("name should be: %.8s, ext should be: %.11s",input,input);
- 
+  //printf("name should be: %.8s, ext should be: %.11s\n",input,input);
+  //fflush(stdout);
   strncpy((char*)name,input,8);
   strncpy((char*)ext,input + 8,3);
 
   name[8] = '\0';
   ext[3] = '\0';
 
-  printf("made it past strncpy");
-  printf("name: %s, ext: %s",name,ext);
+  //printf("made it past strncpy\n");
+  //printf("name: %s, ext: %s\n",name,ext);
+  //fflush(stdout);
 
-  for (unsigned int i = 7; i >= 0; i--) {
+  for (int i = 7; i >= 0; i--) {
     if (name[i] != ' ') {
         name[i+1] = '\0';
         break;
@@ -43,7 +46,10 @@ bool fix_short_name(char *input, unsigned char output[13]) {
     if( i == 0 ) name[i] = '\0';
   }
 
-  for (unsigned int i = 2; i >= 0; i--) {
+  //printf("removed trailing spaces in name\n");
+  //fflush(stdout);
+
+  for (int i = 2; i >= 0; i--) {
     if(ext[i] != ' ') {
         ext[i+1] = '\0';
         break;
@@ -52,9 +58,18 @@ bool fix_short_name(char *input, unsigned char output[13]) {
     if(i == 0) ext[i] = '\0';
   }
 
-  strcat((char*)output,(char*)name);
-  strcat((char*)output,".");
-  strcat((char*)output,(char*)ext);
+  //printf("removed trailing spaces in extension\n");
+  //fflush(stdout);
+
+  strcpy((char*)output,(char*)name);
+  
+  if(strlen(ext) != 0) {
+      strcat((char*)output,".");
+    strcat((char*)output,(char*)ext);
+  }
+
+  //printf("fixed name: %s\n",output);
+  //fflush(stdout);
 
   return true;
 }

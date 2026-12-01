@@ -51,15 +51,15 @@ void list_cluster(unsigned int cluster) {
       printf("../\n");
 
     printf("./\n");
-
-    printf("THIS IS PRINTING CLUSTER %u",cluster);
-
+    fflush(stdout);
+    printf("THIS IS PRINTING CLUSTER %u\n",cluster);
+    fflush(stdout);
+    char name[13];
     for (unsigned int i = 0; i < count; ++i) {
-      printf("before char initialization");
-      char name[13];
-      printf("ran name function on entry %u",i);
+      //printf("before char initialization");
+      //printf("ran name function on entry %u",i);
+      fflush(stdout);
       fix_short_name(entries[i].DIR_Name, name);
-      if(entries[i].DIR_Attr & ATTR_DIRECTORY) name[8] = '\0';
       printf("%s\n", name);
     }
 
