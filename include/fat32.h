@@ -133,7 +133,7 @@ uint32_t *fat(FILE *fp, unsigned int sector) {
   if (orig_pos == -1)
     return NULL;
 
-  unsigned int entries = EntriesPerFat;
+  unsigned int entries = MaxValidClusInclRes;
 
   uint32_t *result = malloc(entries * sizeof(uint32_t));
 

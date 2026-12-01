@@ -77,14 +77,14 @@ void list_directory() {
 
     unsigned int cluster = currentCluster;
     printf("Retrieving file directory for directory starting at cluster %u\n",cluster);
-    printf("Entries in table: %u\n",EntriesPerFat);
+    printf("Entries in table: %u\n", MaxValidClusInclRes);
     printf("FAT32 table entry at current cluster: %x\n",table[cluster]);
     uint32_t next_clus;
     do {
         next_clus = table[cluster];
         list_cluster(cluster);
         cluster++;
-    } while (cluster < EntriesPerFat && next_clus < 0xFFFFFF8); 
+    } while (cluster <= MaxValidClusInclRes && next_clus < 0xFFFFFF8); 
 }
 
 // change current directory
@@ -156,6 +156,7 @@ bool mount() {
 
   parse_BPB();
 
+  // Check FAT type ~ fat32 spec (3.5)
   if (DataClusters < MinFAT32DataClus) {
     printf("Error: %s is not a FAT32 image", fname);
     fclose(fp);
