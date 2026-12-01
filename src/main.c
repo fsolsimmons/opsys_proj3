@@ -36,18 +36,18 @@ void info() {
 }
 
 // lists files and directories in the current directory
-void list_directory() {
+void list_cluster(unsigned int cluster) {
   FILE *fp = fopen(fname, RW);
 
   unsigned int count;
 
-  SNDE *entries = get_directory_entries(fp, currentCluster, &count);
+  SNDE *entries = get_directory_entries(fp, cluster, &count);
 
   // printf("Current cluster: %u\n", currentCluster);
   // printf("Entry Count: %u\n", count);
 
   if (entries) {
-    if (currentCluster != bpb.BPB_RootClus)
+    if (cluster != bpb.BPB_RootClus)
       printf("../\n");
 
     printf("./\n");
@@ -56,7 +56,7 @@ void list_directory() {
       char *name = malloc(sizeof(char) * 11);
 
       fix_short_name(entries[i].DIR_Name, name);
-
+      if(entries[i].DIR_Attr & ATTR_DIRECTORY) name[8] = '\0';
       printf("%s\n", name);
     }
 
@@ -66,6 +66,23 @@ void list_directory() {
   }
 
   fclose(fp);
+}
+
+void list_directory() {
+    FILE *fp = fopen(fname, RW);
+    
+    uint32_t* table = fat(fp, bpb.BPB_HiddSec);
+
+    fclose(fp);
+
+    if(table == NULL) return;
+
+    unsigned int cluster = currentCluster;
+
+    while(table[cluster + 2] < EntriesPerFat) {
+        list_cluster(cluster);
+        cluster++;
+    }
 }
 
 // change current directory

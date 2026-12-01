@@ -14,34 +14,47 @@ bool is_valid_entry(SNDE entry) {
   return true;
 }
 
+// FILENAMEEXT -> FILENAME.EXT
 bool fix_short_name(char *input, unsigned char output[13]) {
   memset(output, ' ', 13);
 
-  bool ext = false;
+  printf("entered fix short name");
 
-  for (unsigned int i = 0; i < 11; i++) {
-    if (input[i] == ' ' && !ext) {
-      ext = true;
-      i = 8;
+  unsigned char name[9];
+  unsigned char ext[4];
+
+  printf("name should be: %.8s, ext should be: %.11s",input,input);
+ 
+  strncpy((char*)name,input,8);
+  strncpy((char*)ext,input + 8,3);
+
+  name[8] = '\0';
+  ext[3] = '\0';
+
+  printf("made it past strncpy");
+  printf("name: %s, ext: %s",name,ext);
+
+  for (unsigned int i = 7; i >= 0; i--) {
+    if (name[i] != ' ') {
+        name[i+1] = '\0';
+        break;
     }
 
-    if (input[i] == ' ' && ext) {
-      output[i] = '\0';
-      break;
+    if( i == 0 ) name[i] = '\0';
+  }
+
+  for (unsigned int i = 2; i >= 0; i--) {
+    if(ext[i] != ' ') {
+        ext[i+1] = '\0';
+        break;
     }
 
-    if (!ext)
-      output[i] = input[i];
-    else
-      output[i + 1] = input[i];
-
-    if (i == 11)
-      output[i + 2] = '\0';
+    if(i == 0) ext[i] = '\0';
   }
 
-  if (strlen(output) > 8) {
-    output[8] = '.';
-  }
+  strcat((char*)output,(char*)name);
+  strcat((char*)output,".");
+  strcat((char*)output,(char*)ext);
 
   return true;
 }
@@ -148,6 +161,16 @@ unsigned int find_directory(FILE *fp, unsigned int cluster, char *name) {
     unsigned char temp[13];
 
     fix_short_name((char *)entries[i].DIR_Name, temp);
+
+    // removing trailing spaces
+    unsigned int j = 7;
+    
+    while(j >= 0 && temp[j] == ' ') {
+        j--;
+    }
+
+    if(j == 0) temp[8] = '\0';
+    else temp[j+1] = '\0';
 
     if (strncmp(temp, name, 8) == 0 && (entries[i].DIR_Attr & ATTR_DIRECTORY)) {
       unsigned int result =
