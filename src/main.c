@@ -1,7 +1,6 @@
-#include "../include/bpb.h"
 #include "../include/execute.h"
+#include "../include/fat32.h"
 #include "../include/lexer.h"
-#include "../include/snde.h"
 #include <stdio.h>
 
 #define EXIT -1
@@ -13,6 +12,8 @@ char *fname;
 char *path;
 // BIOS parameter block, note that any char* are in big endian
 BPB bpb;
+
+unsigned int currentCluster;
 
 // Parses the bpb using fread, which makes any non char*
 // into little endian
@@ -34,7 +35,28 @@ void info() {
 }
 
 // lists files and directories in the current directory
-void list_directory() {}
+void list_directory() {
+  FILE *fp = fopen(fname, RW);
+
+  unsigned int count;
+
+  SNDE *entries = get_directory_entries(fp, currentCluster, &count);
+
+  if (entries) {
+    if (currentCluster != bpb.BPB_RootClus)
+      printf("../\n");
+
+    printf("./\n");
+
+    for (unsigned int i = 0; i < count; ++i) {
+      printf("%s\n", entries[i].DIR_Name);
+    }
+
+    free(entries);
+  } else {
+    printf("Issue loading Directory");
+  }
+}
 
 // change current directory
 void change_directory(char *new_directory) {}
@@ -56,6 +78,8 @@ bool mount() {
     fclose(fp);
     return false;
   }
+
+  currentCluster = bpb.BPB_RootClus;
 
   fclose(fp);
   return true;
