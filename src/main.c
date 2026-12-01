@@ -2,6 +2,7 @@
 #include "../include/fat32.h"
 #include "../include/lexer.h"
 #include <stdio.h>
+#include <string.h>
 
 #define EXIT -1
 #define RW "r+"
@@ -52,7 +53,11 @@ void list_directory() {
     printf("./\n");
 
     for (unsigned int i = 0; i < count; ++i) {
-      printf("%.11s\n", entries[i].DIR_Name);
+      char *name = malloc(sizeof(char) * 11);
+
+      fix_short_name(entries[i].DIR_Name, name);
+
+      printf("%s\n", name);
     }
 
     free(entries);
@@ -64,7 +69,58 @@ void list_directory() {
 }
 
 // change current directory
-void change_directory(char *new_directory) {}
+void change_directory(char *new_directory) {
+  if (new_directory == NULL) {
+    printf("Usage: cd <directory>\n");
+    return;
+  }
+
+  // short circuit back to root
+  if (strcmp(new_directory, "/") == 0) {
+    currentCluster = bpb.BPB_RootClus;
+    path[0] = '\0';
+    return;
+  }
+
+  if (strcmp(new_directory, ".") == 0)
+    return;
+
+  FILE *fp = fopen(fname, RW);
+
+  unsigned int cluster = find_directory(fp, currentCluster, new_directory);
+
+  fclose(fp);
+
+  if (cluster == 0) {
+    printf("Directory non-existant\n");
+    return;
+  }
+
+  currentCluster = cluster;
+
+  // funny string replacement stuff for path
+  if (strcmp(new_directory, "..") == 0) {
+    char *last_slash = strrchr(path, '/');
+
+    if (last_slash != NULL)
+      // legit just terminate string at last slash
+      // maybe not good practice
+      *last_slash = '\0';
+    else
+      path[0] = '\0';
+
+    return;
+  }
+
+  // allocate new path that is current path + new directory + / + \0
+  char *new_path = malloc(strlen(path) + strlen(new_directory) + 2);
+
+  sprintf(new_path, "%s%s%s", path, strlen(path) > 0 ? "/" : "", new_directory);
+
+  free(path);
+
+  path = new_path;
+}
 
 // "Mounts" the image (initializes data)
 bool mount() {
