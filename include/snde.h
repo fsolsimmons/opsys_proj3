@@ -1,4 +1,5 @@
 /* Short Name Directory Entry */
+#pragma once
 #define DIR_MAX_NAME_SZ 11
 #define DIR_MAIN_NAME_SZ 8
 
