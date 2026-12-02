@@ -100,6 +100,9 @@ void change_directory(char *new_directory) {
 
   currentCluster = cluster;
 
+  // temporarily remove leading slash to do .. math
+  path[strlen(path) - 1] = '\0';
+
   // funny string replacement stuff for path
   if (strcmp(new_directory, "..") == 0) {
     char *last_slash = strrchr(path, '/');
@@ -107,17 +110,18 @@ void change_directory(char *new_directory) {
     if (last_slash != NULL)
       // legit just terminate string at last slash
       // maybe not good practice
-      *last_slash = '\0';
+      *(last_slash + 1) = '\0';
     else
       path[0] = '\0';
 
     return;
   }
 
-  // allocate new path that is current path + new directory + / + \0
-  char *new_path = malloc(strlen(path) + strlen(new_directory) + 2);
+  // allocate new path that is current path + / + new directory + / + \0
+  char *new_path = malloc(strlen(path) + strlen(new_directory) + 3);
 
-  sprintf(new_path, "%s%s%s", path, strlen(path) > 0 ? "/" : "", new_directory);
+  sprintf(new_path, "%s%s%s%s", path, strlen(path) > 0 ? "/" : "",
+          new_directory, "/");
 
   // printf("made it to fixing path state");
   // fflush(stdout);
