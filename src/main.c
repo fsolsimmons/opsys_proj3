@@ -36,23 +36,23 @@ void info() {
 }
 
 // lists files and directories in the current directory
-void list_cluster(unsigned int cluster) {
+void list_directory() {
   FILE *fp = fopen(fname, RW);
 
   unsigned int count;
 
-  SNDE *entries = get_directory_entries(fp, cluster, &count);
+  SNDE *entries = get_directory_entries(fp, currentCluster, &count);
 
   // printf("Current cluster: %u\n", currentCluster);
   // printf("Entry Count: %u\n", count);
 
   if (entries) {
-    printf("THIS IS PRINTING CLUSTER %u\n",cluster);
-    fflush(stdout);
+    // printf("THIS IS PRINTING CLUSTER %u\n",cluster);
+    // fflush(stdout);
     char name[13];
     for (unsigned int i = 0; i < count; ++i) {
-      //printf("before char initialization");
-      //printf("ran name function on entry %u",i);
+      // printf("before char initialization");
+      // printf("ran name function on entry %u",i);
       fflush(stdout);
       fix_short_name(entries[i].DIR_Name, name);
       printf("%s\n", name);
@@ -64,25 +64,6 @@ void list_cluster(unsigned int cluster) {
   }
 
   fclose(fp);
-}
-
-void list_directory() {
-    FILE *fp = fopen(fname, RW);
-    
-    uint32_t* table = fat(fp, FirstFatSec);
-
-    fclose(fp);
-
-    if(table == NULL) return;
-
-    unsigned int cluster = currentCluster;
-    printf("Retrieving file directory for directory starting at cluster %u\n",cluster);
-    printf("Entries in table: %u\n", MaxValidClusInclRes);
-    printf("FAT32 table entry at current cluster: %x\n",table[cluster]);
-    do {
-        list_cluster(cluster);
-        cluster = table[cluster];
-    } while (cluster <= MaxValidClusInclRes); 
 }
 
 // change current directory
@@ -101,6 +82,10 @@ void change_directory(char *new_directory) {
 
   if (strcmp(new_directory, ".") == 0)
     return;
+
+  for (int i = 0; i < strlen(new_directory); ++i) {
+    new_directory[i] = toupper(new_directory[i]);
+  }
 
   FILE *fp = fopen(fname, RW);
 
@@ -134,8 +119,8 @@ void change_directory(char *new_directory) {
 
   sprintf(new_path, "%s%s%s", path, strlen(path) > 0 ? "/" : "", new_directory);
 
-  //printf("made it to fixing path state");
-  //fflush(stdout);
+  // printf("made it to fixing path state");
+  // fflush(stdout);
   free(path);
 
   path = new_path;

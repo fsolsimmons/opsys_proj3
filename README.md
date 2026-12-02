@@ -42,11 +42,13 @@ filesys/
 │
 ├── src/
 │ ├── lexer.c
+│ ├── fat32.c
 │ ├── main.c
 │ └── execute.c
 │
 ├── include/
 │ ├── lexer.h
+│ ├── fat32.h
 │ ├── bpb.h
 │ ├── execute.h
 │ └── snde.h
