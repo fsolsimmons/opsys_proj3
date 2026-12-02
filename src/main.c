@@ -194,25 +194,8 @@ int main(int argc, char **argv) {
   printf("Entry name: %s\n", ent.DIR_Name);
   printf("IsLongName?: %s\n\n",
          (ent.DIR_Attr & ATTR_LONG_NAME) ? "true" : "false");
-  extern unsigned int nextCluster(unsigned int cluster);
-  extern unsigned int dataClusPos(unsigned int fatEntNum);
-  extern unsigned int fatEntPos(unsigned int fatEntNum);
-  printf("dataClusPos: %d\n", dataClusPos(3));
-  extern FILE* getEmptyDirEnt(unsigned int cluster);
-  extern unsigned int findEmptyClus();
-  findEmptyClus();
 
   while (prompt() != EXIT) {
-      printf("\ncurentClus: %d\n", currentCluster);
-      printf("fatPos: %d\n", fatEntPos(currentCluster));
-      FILE* fp = getEmptyDirEnt(currentCluster);
-      long entPos = ftell(fp);
-      printf("position of empty entry: %lu\n", entPos);
-      printf("Clsuter of empty entry: %lu\n",
-              (entPos-SecToBytes(FirstDataSec))/BytesPerClus +2);
-      printf("dataClusPos: %d\n", dataClusPos((entPos-SecToBytes(FirstDataSec))/BytesPerClus +2));
-      if (fp != NULL)
-          fclose(fp);
   }
 
   umount();
