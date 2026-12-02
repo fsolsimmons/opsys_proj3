@@ -192,7 +192,7 @@ SNDE *get_directory_entries(FILE *fp, unsigned int start,
     free(entries);
     free(result);
     result = temp;
-  } while (start <= MaxValidClusInclRes);
+  } while (start < MaxValidClusInclRes);
 
   free(table);
 
