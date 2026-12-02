@@ -77,8 +77,10 @@ extern BPB bpb; // global variable from main.c
 #define EntriesPerFat (SecToBytes(FATSz) / Fat32BytesPerEntry)
 
 // Maximum Valid Cluster Number: MAX ~ fat32 spec 3.5
-#define MaxValidClus (((DataClusters + 1) <= EntriesPerFat - 2)\
-                                                  ? DataClusters + 1 : EntriesPerFat - 2)
+// added 1 to have it not be zero indexed, so comparisons in loop are < instead of <=
+// and dont need to +1 when malloc
+#define MaxValidClus (((DataClusters + 2) <= EntriesPerFat)\
+                                                  ? DataClusters + 2 : EntriesPerFat)
 
 // Maximum Valid Cluster Number including the two reserved clusters ~ fat32 spec 3.5
 // The spec says +1, but... typo methinks
