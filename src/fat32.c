@@ -1,5 +1,5 @@
 // helper functions for FAT32 nonsense
-#include "fat32.h"
+#include "../include/fat32.h"
 
 bool is_valid_entry(SNDE entry) {
   if (entry.DIR_Name[0] == 0x00 || entry.DIR_Name[0] == 0xE5)
@@ -91,7 +91,7 @@ SNDE *get_cluster_entries(FILE *fp, unsigned int cluster, unsigned int *count) {
   *count = 0;
 
   for (unsigned int i = 0;
-       i < (bpb.BPB_BytsPerSec * bpb.BPB_SecPerClus) / sizeof(SNDE); ++i) {
+       i < BytesPerClus / sizeof(SNDE); ++i) {
     SNDE entry;
 
     if (fread(&entry, sizeof(SNDE), 1, fp) != 1) {
