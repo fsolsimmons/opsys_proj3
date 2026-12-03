@@ -9,7 +9,7 @@ bool is_valid_entry(SNDE entry) {
 
 // FILENAMEEXT -> FILENAME.EXT
 bool fix_short_name(char *input, unsigned char output[13]) {
-  memset(output, ' ', 13);
+  memset(output, '\0', 13);
 
   // printf("entered fix short name\n");
   // fflush(stdout);
