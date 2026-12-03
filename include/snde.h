@@ -1,6 +1,13 @@
 /* Short Name Directory Entry */
+#pragma once
+#include "bpb.h"
+
+#define DIR_MAX_NAME_SZ 11
+#define DIR_MAIN_NAME_SZ 8
+#define SNDE_PER_CLUS (BytesPerClus/sizeof(SNDE))
+
 typedef struct __attribute__((packed)) {
-    unsigned char DIR_Name[11];
+    unsigned char DIR_Name[DIR_MAX_NAME_SZ];
     // File attributes (defined as macros in sdne.h):
     //  ATTR_READ_ONLY 0x01,
     //  ATTR_HIDDEN    0x02,

@@ -1,4 +1,5 @@
 // helper functions for FAT32 nonsense
+#pragma once
 #include "bpb.h"
 #include "snde.h"
 #include <ctype.h>

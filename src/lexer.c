@@ -10,7 +10,6 @@ tokenlist *get_command() {
    */
 
   char *input = get_input();
-  printf("whole input: %s\n", input);
 
   tokenlist *tokens = get_tokens(input);
   free(input);

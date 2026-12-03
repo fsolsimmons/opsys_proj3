@@ -1,4 +1,5 @@
 #include "../include/execute.h"
+#include "../include/create.h"
 #include <string.h>
 
 #define EXIT -1
@@ -18,6 +19,14 @@ int run_command(tokenlist *args) {
   forcmd("cd") {
     if (args->size == 2)
       change_directory(args->items[1]);
+  }
+  forcmd("mkdir") {
+    if (args->size == 2)
+      mkdir(args->items[1]);
+  }
+  forcmd("creat") {
+    if (args->size == 2)
+      creat(args->items[1]);
   }
   return 0;
 }

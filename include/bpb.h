@@ -1,3 +1,4 @@
+#pragma once
 /* BPB fields
  * any field with a pre-ceeding dunder will be in big endian
  * */

@@ -33,6 +33,14 @@ void info() {
   printf("# of entries in one FAT: %i\n", EntriesPerFat);
   printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
   printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
+  //TEST
+  //printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+  //printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+  //extern unsigned int dataClusPos(unsigned int);
+  //extern unsigned int fatEntPos(unsigned int);
+  //printf("\n\nCurrent cluster: %d\n", currentCluster);
+  //printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
+  //printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
 }
 
 // lists files and directories in the current directory
@@ -55,12 +63,12 @@ void list_directory() {
       // printf("ran name function on entry %u",i);
       fflush(stdout);
       fix_short_name(entries[i].DIR_Name, name);
-      printf("%s\n", name);
+      int printed = printf("%s\n", name);
     }
 
     free(entries);
   } else {
-    printf("Issue loading Directory");
+    printf("Issue loading Directory\n");
   }
 
   fclose(fp);
@@ -164,7 +172,6 @@ void umount() {}
 int prompt() {
   printf("%s/%s>", fname, path);
   tokenlist *tokens = get_command();
-  printf("\n");
   int result = run_command(tokens);
   free_tokens(tokens);
   return result;
@@ -180,39 +187,8 @@ int main(int argc, char **argv) {
   if (!mount()) {
     return -1;
   }
-  info();
-  // TEST printing more data...
-  printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
-  printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
-  printf("sizeofSNDE: %lu\n", sizeof(SNDE));
-  // TEST looking at root cluster entries...
-  FILE *fp = fopen(fname, RW);
-  fseek(fp, SecToBytes(FirstDataSec) + 32 * 3, SEEK_SET);
-  SNDE ent;
-  fread(&ent, sizeof(SNDE), 1, fp);
-  fclose(fp);
-  printf("Entry name: %s\n", ent.DIR_Name);
-  printf("IsLongName?: %s\n\n",
-         (ent.DIR_Attr & ATTR_LONG_NAME) ? "true" : "false");
-  extern unsigned int nextCluster(unsigned int cluster);
-  extern unsigned int dataClusPos(unsigned int fatEntNum);
-  extern unsigned int fatEntPos(unsigned int fatEntNum);
-  printf("dataClusPos: %d\n", dataClusPos(3));
-  extern FILE* getEmptyDirEnt(unsigned int cluster);
-  extern unsigned int findEmptyClus();
-  findEmptyClus();
 
   while (prompt() != EXIT) {
-      printf("\ncurentClus: %d\n", currentCluster);
-      printf("fatPos: %d\n", fatEntPos(currentCluster));
-      FILE* fp = getEmptyDirEnt(currentCluster);
-      long entPos = ftell(fp);
-      printf("position of empty entry: %lu\n", entPos);
-      printf("Clsuter of empty entry: %lu\n",
-              (entPos-SecToBytes(FirstDataSec))/BytesPerClus +2);
-      printf("dataClusPos: %d\n", dataClusPos((entPos-SecToBytes(FirstDataSec))/BytesPerClus +2));
-      if (fp != NULL)
-          fclose(fp);
   }
 
   umount();
