@@ -4,16 +4,7 @@
 #include <ctype.h>
 #include "../include/bpb.h"
 #include "../include/snde.h"
-
-// upper 4 bits of FAT entry are reserved and need to be masked out
-#define hi4BitMask 0xF0000000
-#define FAT_EOF 0xFFFFFFF
-#define SP 0x20 // Space
-static const char DOT[DIR_MAX_NAME_SZ] = {".          "};
-static const char DOTDOT[DIR_MAX_NAME_SZ] = {"..         "};
-
-extern char* fname;
-extern unsigned int currentCluster;
+#include "../include/create.h"
 
 // Opens the file (with mode r+) at pos and returns the FILE*.
 FILE* fopenAt(long pos) {
@@ -65,9 +56,6 @@ FILE* fpToNextClus(FILE* fp) {
     fseek(fp, dataClusPos(nextCluster(ftellCluster(fp)-1)), SEEK_SET);
     return fp;
 }
-
-// Iterates through clusters in a file/directory
-#define forClusInFile(fp) for(; ftellCluster(fp) < MaxValidClusInclRes; fpToNextClus(fp))
 
 /* Returns a FILE* to the first empty directory entry in a given cluster.
  * Returns NULL if there are no empty entries.

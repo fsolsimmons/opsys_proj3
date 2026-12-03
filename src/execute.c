@@ -1,4 +1,5 @@
 #include "../include/execute.h"
+#include "../include/create.h"
 #include <string.h>
 
 #define EXIT -1
@@ -7,8 +8,6 @@
 extern int info();
 extern void list_directory();
 extern void change_directory(char *new_directory);
-extern void creat(char*);
-extern void mkdir(char*);
 
 int run_command(tokenlist *args) {
   if (args->size == 0) {
