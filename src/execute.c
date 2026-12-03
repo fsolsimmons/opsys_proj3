@@ -7,6 +7,8 @@
 extern int info();
 extern void list_directory();
 extern void change_directory(char *new_directory);
+extern void creat(char*);
+extern void mkdir(char*);
 
 int run_command(tokenlist *args) {
   if (args->size == 0) {
@@ -18,6 +20,14 @@ int run_command(tokenlist *args) {
   forcmd("cd") {
     if (args->size == 2)
       change_directory(args->items[1]);
+  }
+  forcmd("mkdir") {
+    if (args->size == 2)
+      mkdir(args->items[1]);
+  }
+  forcmd("creat") {
+    if (args->size == 2)
+      creat(args->items[1]);
   }
   return 0;
 }
