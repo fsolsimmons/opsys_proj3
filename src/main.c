@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define EXIT -1
+#define NOTFOUND 0
 #define RW "r+"
 
 // Name of the ISO
@@ -188,7 +189,13 @@ int main(int argc, char **argv) {
     return -1;
   }
 
-  while (prompt() != EXIT) {
+  int flag = prompt();
+
+  while (flag != EXIT) {
+    if(flag == NOTFOUND) {
+      printf("Error: Command Not Found\n");
+    }
+    flag = prompt();
   }
 
   umount();
