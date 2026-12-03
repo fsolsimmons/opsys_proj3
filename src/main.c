@@ -34,6 +34,8 @@ void info() {
   printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
   printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
   //TEST
+  //printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+  //printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
   //extern unsigned int dataClusPos(unsigned int);
   //extern unsigned int fatEntPos(unsigned int);
   //printf("\n\nCurrent cluster: %d\n", currentCluster);
@@ -185,9 +187,6 @@ int main(int argc, char **argv) {
   if (!mount()) {
     return -1;
   }
-  // TEST printing more data...
-  printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
-  printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
 
   while (prompt() != EXIT) {
   }
