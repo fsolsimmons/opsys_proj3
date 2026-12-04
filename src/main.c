@@ -4,16 +4,20 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "read.h"
+
 #define EXIT -1
 #define NOTFOUND 0
 #define RW "r+"
 
 // Name of the ISO
 char *fname;
-// currnet path inside the ISO
+// current path inside the ISO
 char *path;
 // BIOS parameter block, note that any char* are in big endian
 BPB bpb;
+//Open File Table
+OPEN_FILE open_file_table[10];
 
 unsigned int currentCluster;
 
