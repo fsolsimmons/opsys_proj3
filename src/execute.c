@@ -2,6 +2,7 @@
 #include "../include/create.h"
 #include "../include/nav.h"
 #include "../include/remove.h"
+#include "../include/update.h"
 #include <string.h>
 
 // signal to exit program
@@ -64,6 +65,20 @@ int run_command(tokenlist *args) {
       removedir(args->items[1]);
     else
       params("rmdir", "[directory to delete]");
+    return SUCCESS;
+  }
+  forcmd("mv") {
+    if (args->size == 3)
+        mv(args->items[1],args->items[2]);
+    else
+        params("mv", "[source file/dir] [ destination file/dir]");
+    return SUCCESS;
+  }
+  forcmd("write") {
+    if(args->size == 3)
+        write(args->items[1],args->items[2]);
+    else
+        params("write","[filename] [string to write]");
     return SUCCESS;
   }
   return NOTFOUND;
