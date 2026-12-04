@@ -5,6 +5,7 @@
 #include <string.h>
 
 #define EXIT -1
+#define NOTFOUND 0
 #define RW "r+"
 
 // Name of the ISO
@@ -33,109 +34,14 @@ void info() {
   printf("# of entries in one FAT: %i\n", EntriesPerFat);
   printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
   printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
-  //TEST
-  //printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
-  //printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
-  //extern unsigned int dataClusPos(unsigned int);
-  //extern unsigned int fatEntPos(unsigned int);
-  //printf("\n\nCurrent cluster: %d\n", currentCluster);
-  //printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
-  //printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
-}
-
-// lists files and directories in the current directory
-void list_directory() {
-  FILE *fp = fopen(fname, RW);
-
-  unsigned int count;
-
-  SNDE *entries = get_directory_entries(fp, currentCluster, &count);
-
-  // printf("Current cluster: %u\n", currentCluster);
-  // printf("Entry Count: %u\n", count);
-
-  if (entries) {
-    // printf("THIS IS PRINTING CLUSTER %u\n",cluster);
-    // fflush(stdout);
-    char name[13];
-    for (unsigned int i = 0; i < count; ++i) {
-      // printf("before char initialization");
-      // printf("ran name function on entry %u",i);
-      fflush(stdout);
-      fix_short_name(entries[i].DIR_Name, name);
-      int printed = printf("%s\n", name);
-    }
-
-    free(entries);
-  } else {
-    printf("Issue loading Directory\n");
-  }
-
-  fclose(fp);
-}
-
-// change current directory
-void change_directory(char *new_directory) {
-  if (new_directory == NULL) {
-    printf("Usage: cd <directory>\n");
-    return;
-  }
-
-  // short circuit back to root
-  if (strcmp(new_directory, "/") == 0) {
-    currentCluster = bpb.BPB_RootClus;
-    path[0] = '\0';
-    return;
-  }
-
-  if (strcmp(new_directory, ".") == 0)
-    return;
-
-  for (int i = 0; i < strlen(new_directory); ++i) {
-    new_directory[i] = toupper(new_directory[i]);
-  }
-
-  FILE *fp = fopen(fname, RW);
-
-  unsigned int cluster = find_directory(fp, currentCluster, new_directory);
-
-  fclose(fp);
-
-  if (cluster == 0) {
-    printf("Directory non-existant\n");
-    return;
-  }
-
-  currentCluster = cluster;
-
-  // temporarily remove leading slash to do .. math
-  path[strlen(path) - 1] = '\0';
-
-  // funny string replacement stuff for path
-  if (strcmp(new_directory, "..") == 0) {
-    char *last_slash = strrchr(path, '/');
-
-    if (last_slash != NULL)
-      // legit just terminate string at last slash
-      // maybe not good practice
-      *(last_slash + 1) = '\0';
-    else
-      path[0] = '\0';
-
-    return;
-  }
-
-  // allocate new path that is current path + / + new directory + / + \0
-  char *new_path = malloc(strlen(path) + strlen(new_directory) + 3);
-
-  sprintf(new_path, "%s%s%s%s", path, strlen(path) > 0 ? "/" : "",
-          new_directory, "/");
-
-  // printf("made it to fixing path state");
-  // fflush(stdout);
-  free(path);
-
-  path = new_path;
+  // TEST
+  // printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+  // printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+  // extern unsigned int dataClusPos(unsigned int);
+  // extern unsigned int fatEntPos(unsigned int);
+  // printf("\n\nCurrent cluster: %d\n", currentCluster);
+  // printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
+  // printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
 }
 
 // "Mounts" the image (initializes data)
@@ -188,7 +94,13 @@ int main(int argc, char **argv) {
     return -1;
   }
 
-  while (prompt() != EXIT) {
+  int flag = prompt();
+
+  while (flag != EXIT) {
+    if (flag == NOTFOUND) {
+      printf("Error: Command Not Found\n");
+    }
+    flag = prompt();
   }
 
   umount();
