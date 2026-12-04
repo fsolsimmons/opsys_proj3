@@ -20,8 +20,8 @@ void list_directory() {
       // printf("before char initialization");
       // printf("ran name function on entry %u",i);
       fflush(stdout);
-      fix_short_name(entries[i].DIR_Name, name);
-      int printed = printf("%s\n", name);
+      fix_short_name((char*)entries[i].DIR_Name, name);
+      printf("%s\n", name);
     }
 
     free(entries);
@@ -55,7 +55,7 @@ void change_directory(char *new_directory) {
 
   FILE *fp = fopen(fname, RW);
 
-  unsigned int cluster = find_directory(fp, currentCluster, new_directory);
+  unsigned int cluster = find_directory(fp, currentCluster, (unsigned char*)new_directory);
 
   fclose(fp);
 
