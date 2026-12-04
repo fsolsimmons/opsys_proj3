@@ -1,5 +1,6 @@
 #include "../include/execute.h"
 #include "../include/create.h"
+#include "../include/nav.h"
 #include "../include/remove.h"
 #include <string.h>
 
@@ -10,7 +11,8 @@
 // signal that no commands were matched
 #define NOTFOUND 0
 #define forcmd(cmd) else if (strcmp(args->items[0], cmd) == 0)
-#define params(cmd, msg) printf("Error: %s does not match expected pattern: %s %s\n",cmd,cmd,msg)
+#define params(cmd, msg)                                                       \
+  printf("Error: %s does not match expected pattern: %s %s\n", cmd, cmd, msg)
 
 extern int info();
 extern void list_directory();
@@ -21,41 +23,48 @@ int run_command(tokenlist *args) {
     return NOTFOUND;
   }
   forcmd("exit") { return EXIT; }
-  forcmd("info") { info(); return SUCCESS; }
-  forcmd("ls") { list_directory(); return SUCCESS; }
+  forcmd("info") {
+    info();
+    return SUCCESS;
+  }
+  forcmd("ls") {
+    list_directory();
+    return SUCCESS;
+  }
   forcmd("cd") {
     if (args->size == 2)
       change_directory(args->items[1]);
     else
-    	params("cd","[new directory]");
+      params("cd", "[new directory]");
     return SUCCESS;
   }
   forcmd("mkdir") {
     if (args->size == 2)
       mkdir(args->items[1]);
-    else 
-    	params("mkdir","[new directory]");
+    else
+      params("mkdir", "[new directory]");
     return SUCCESS;
   }
   forcmd("creat") {
     if (args->size == 2)
       creat(args->items[1]);
     else
-      params("creat","[new filename]");
+      params("creat", "[new filename]");
     return SUCCESS;
   }
   forcmd("rm") {
     if (args->size == 2)
-      remove(args->items[1]);
+      rm(args->items[1]);
     else
-      params("rm","[file to delete]");
+      params("rm", "[file to delete]");
     return SUCCESS;
   }
   forcmd("rmdir") {
     if (args->size == 2)
       removedir(args->items[1]);
     else
-      params("rmdir","[directory to delete]");
+      params("rmdir", "[directory to delete]");
+    return SUCCESS;
   }
   return NOTFOUND;
 }

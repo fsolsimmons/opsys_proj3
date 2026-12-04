@@ -1,65 +1,75 @@
-#include <string.h>
-#include "remove.h"
+// commands for deleting files / directories
+#include "../include/remove.h"
+#include "../include/create.h"
 
-extern BPB bpb;
-extern unsigned int currentCluster;
-extern char* fname;
+// removes a single entry and clears all of its data if it has any
+void remove_orphan(FILE *fp, SNDE orphan, unsigned int orphan_offset) {
+  unsigned int data = FstClus(orphan);
 
-void uppercase(char* str) {
-  for (int i = 0; i < strlen(str); ++i) {
-    str[i] = toupper(str[i]);
+  while (data >= 2 && data < MaxValidClusInclRes) {
+    unsigned int next = nextCluster(data) & hi4BitMask;
+    freeCluster(data);
+    data = next;
   }
+  orphan.DIR_Name[0] = 0xE5;
+  unsigned long orig_pos = ftell(fp);
+  fseek(fp, orphan_offset, SEEK_SET);
+  fwrite(&orphan, sizeof(SNDE), 1, fp);
+  fseek(fp, orig_pos, SEEK_SET);
 }
 
-SNDE find_entry(FILE* fp, char* filename, bool dir) {
-	uppercase(filename);
+// finds and deletes file with name filename
+void rm(char *filename) {
+  FILE *fp = fopen(fname, RW);
 
-	SNDE* entries = get_directory_entries(fp, currentCluster, count);
-	
-	char[13] name;
+  SNDE entry;
+  unsigned int entry_offset;
+  bool found = find_entry(fp, filename, false, &entry, &entry_offset);
 
-	for(int i = 0; i < count; ++i) {
-		if(entries[i].DIR_Attr & ATTR_VOLUME_ID || entries[i].DIR_Attr & ATTR_LONG_NAME || !is_valid_entry(entries[i])) continue;
-		if(!dir && entries[i].DIR_Attr & ATTR_DIRECTORY) continue;
-		if(fix_short_name(entries[i].DIR_Name,name) && strcmp(filename, name) == 0) {
-			SNDE res = entries[i];
-			free(entries);
-			return res;
-		}
-	}
+  if (found == false)
+    printf("File not found: %s\n", filename);
+  else {
+    remove_orphan(fp, entry, entry_offset);
+  }
 
-	free(entries);
-	return NULL;
+  fclose(fp);
 }
 
-// I think this works for singular files but chained files might break
-void remove(char* filename) {
-	FILE* fp = fopen(fname, RW);
+// finds and deletes an empty directory with name dirname
+void removedir(char *dirname) {
+  FILE *fp = fopen(fname, RW);
+  unsigned int count;
+  unsigned int offset;
 
-	SNDE entry = find_entry(fp, filename, false);
-	
-	if(entry == NULL) printf("File not found: %s",filename);
-	else {
-		entry.DIR_Name[0] = 0xE5;
-	}
+  uppercase(dirname);
 
-	fclose(fp);
+  SNDE dir_entry;
+
+  bool dir = find_entry(fp, dirname, true, &dir_entry, &offset);
+
+  if (dir == false) {
+    printf("Error: directory non-existant\n");
+    fclose(fp);
+    return;
+  }
+
+  SNDE *entries = get_directory_entries(fp, FstClus(dir_entry), &count);
+
+  // emptiness check
+  for (int i = 0; i < count; ++i) {
+    if (entries[i].DIR_Name[0] != '.') {
+      printf("Error: directory is not empty.\n");
+      fclose(fp);
+      free(entries);
+      return;
+    }
+  }
+
+  free(entries);
+
+  freeCluster(FstClus(dir_entry));
+
+  remove_orphan(fp, dir_entry, offset);
+
+  fclose(fp);
 }
-
-void removedir(char* dirname) {
-	FILE* fp = fopen(fname, RW);
-	unsigned int count;
-
-	uppercase(dirname);
-
-	unsigned int dir = find_directory(fp, currentCluster, dirname);
-
-	SNDE* entries = get_directory_entries(fp, dir, count);
-
-	for(int i = 0; i < count; ++i) {
-		
-	}
-
-	
-}
-

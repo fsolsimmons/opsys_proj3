@@ -10,11 +10,31 @@
 #include <string.h>
 
 extern BPB bpb;
+#define FstClus(snde)                                                          \
+  ((unsigned int)snde.DIR_FstClusHI << 16) | snde.DIR_FstClusLO
+#define RW "r+"
+extern unsigned int currentCluster;
+extern char *fname;
+
+/* Opens the file (with mode r+) at pos and returns the FILE*. */
+FILE *fopenAt(long pos);
+
+/* Gets the byte position of the fatEntNum fat entry */
+unsigned int fatEntPos(unsigned int fatEntNum);
+
+/* Gets the next cluster number from the FAT.
+ * Clusters 0~1 are the reserved clusters. */
+unsigned int nextCluster(unsigned int cluster);
+
+void uppercase(char *str);
+
+bool find_entry(FILE *fp, char *filename, bool dir, SNDE *result,
+                unsigned int *result_offset);
 
 bool is_valid_entry(SNDE entry);
 
 // FILENAMEEXT -> FILENAME.EXT
-bool fix_short_name(char *input, unsigned char output[13]);
+bool fix_short_name(char *input, char output[13]);
 
 // returns an array of short name directory entries at the given cluster where
 // count is array length

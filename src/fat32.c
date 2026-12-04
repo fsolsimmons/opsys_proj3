@@ -1,6 +1,37 @@
 // helper functions for FAT32 nonsense
 #include "../include/fat32.h"
 
+// Opens the file (with mode r+) at pos and returns the FILE*.
+FILE *fopenAt(long pos) {
+  FILE *fp = fopen(fname, "r+");
+  fseek(fp, pos, SEEK_SET);
+  return fp;
+}
+
+/* Gets the byte position of the fatEntNum fat entry
+ */
+unsigned int fatEntPos(unsigned int fatEntNum) {
+  return SecToBytes(FirstFatSec) + (fatEntNum * Fat32BytesPerEntry);
+}
+
+/* Gets the next cluster number from the FAT.
+ * Clusters 0~1 are the reserved clusters.
+ */
+unsigned int nextCluster(unsigned int cluster) {
+  unsigned int nextClus;
+  FILE *fp = fopenAt(fatEntPos(cluster));
+  fread(&nextClus, sizeof(unsigned int), 1, fp);
+  fclose(fp);
+  return nextClus;
+}
+
+// helper function to make strings uppercase
+void uppercase(char *str) {
+  for (int i = 0; i < strlen(str); ++i) {
+    str[i] = toupper(str[i]);
+  }
+}
+
 bool is_valid_entry(SNDE entry) {
   if (entry.DIR_Name[0] == 0x00 || entry.DIR_Name[0] == 0xE5)
     return false;
@@ -8,7 +39,7 @@ bool is_valid_entry(SNDE entry) {
 }
 
 // FILENAMEEXT -> FILENAME.EXT
-bool fix_short_name(char *input, unsigned char output[13]) {
+bool fix_short_name(char *input, char output[13]) {
   memset(output, '\0', 13);
 
   // printf("entered fix short name\n");
@@ -90,8 +121,7 @@ SNDE *get_cluster_entries(FILE *fp, unsigned int cluster, unsigned int *count) {
 
   *count = 0;
 
-  for (unsigned int i = 0;
-       i < BytesPerClus / sizeof(SNDE); ++i) {
+  for (unsigned int i = 0; i < BytesPerClus / sizeof(SNDE); ++i) {
     SNDE entry;
 
     if (fread(&entry, sizeof(SNDE), 1, fp) != 1) {
@@ -173,11 +203,15 @@ SNDE *get_directory_entries(FILE *fp, unsigned int start,
     return NULL;
 
   do {
-    // printf("getting cluster %u\n", start);
-    // fflush(stdout);
     SNDE *entries = get_cluster_entries(fp, start, &count);
-    // printf("# entries found: %u\n", count);
-    // fflush(stdout);
+
+    if (entries == NULL) {
+      free(table);
+      free(result);
+      *capacity = 0;
+      return NULL;
+    }
+
     start = table[start];
     *capacity += count;
     SNDE *temp = (SNDE *)malloc(*capacity * sizeof(SNDE));
@@ -212,7 +246,7 @@ unsigned int find_directory(FILE *fp, unsigned int cluster,
   for (unsigned int i = 0; i < count; ++i) {
     unsigned char temp[13];
 
-    fix_short_name((char *)entries[i].DIR_Name, temp);
+    fix_short_name((char *)entries[i].DIR_Name, (char *)temp);
 
     // printf("searching for %s, found %s\n", name, temp);
 
@@ -232,4 +266,52 @@ unsigned int find_directory(FILE *fp, unsigned int cluster,
 
   free(entries);
   return 0;
+}
+
+// returns true or false based on if it could find the entry
+// dir tells it to look for a file/directory
+// also returns the offset in "return_offset" for writing purposes
+bool find_entry(FILE *fp, char *filename, bool dir, SNDE *result,
+                unsigned int *result_offset) {
+
+  unsigned int orig_pos = ftell(fp);
+
+  uppercase(filename);
+
+  unsigned int cluster = currentCluster;
+
+  *result_offset = 0;
+
+  char name[13];
+
+  while (cluster >= 2 && cluster < MaxValidClusInclRes) {
+    unsigned int next = nextCluster(cluster);
+    fseek(fp, SecToBytes(FirstDataSec + (cluster - 2) * bpb.BPB_SecPerClus),
+          SEEK_SET);
+    for (int i = 0; i < BytesPerClus / sizeof(SNDE); ++i) {
+      SNDE entry;
+
+      if (fread(&entry, sizeof(SNDE), 1, fp) != 1) {
+        fseek(fp, orig_pos, SEEK_SET);
+        return false;
+      }
+
+      if (entry.DIR_Attr & ATTR_VOLUME_ID || entry.DIR_Attr & ATTR_LONG_NAME ||
+          !is_valid_entry(entry))
+        continue;
+      if (!dir && entry.DIR_Attr & ATTR_DIRECTORY)
+        continue;
+
+      if (fix_short_name(entry.DIR_Name, name) && strcmp(filename, name) == 0) {
+
+        *result = entry;
+        *result_offset = ftell(fp) - sizeof(SNDE);
+
+        fseek(fp, orig_pos, SEEK_SET);
+        return true;
+      }
+    }
+    cluster = next;
+  }
+  return false;
 }

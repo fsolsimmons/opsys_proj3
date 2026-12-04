@@ -1,5 +1,12 @@
+#pragma once
 #include "fat32.h"
 
-void remove(char* filename);
+extern BPB bpb;
+extern unsigned int currentCluster;
+extern char *fname;
 
-void removedir(char* dirname);
+void remove_orphan(FILE *fp, SNDE orphan, unsigned int orphan_offset);
+
+void rm(char *filename);
+
+void removedir(char *dirname);
