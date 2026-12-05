@@ -47,10 +47,11 @@ void remove_orphan(FILE *fp, SNDE orphan, unsigned int orphan_offset) {
         }
       }
       printf("removing cluster cuz directory is empty\n");
+      // write next cluster to previous cluster
+      uint32_t next = nextCluster(dir_cluster);
       freeCluster(dir_cluster);
-      uint32_t empty = 0xFFFFFFF8;
       fseek(fp, SecToBytes(FirstFatSec) + prev * sizeof(uint32_t), SEEK_SET);
-      fwrite(&empty, sizeof(uint32_t), 1, fp);
+      fwrite(&next, sizeof(uint32_t), 1, fp);
     }
     prev = dir_cluster;
     dir_cluster = nextCluster(dir_cluster);
