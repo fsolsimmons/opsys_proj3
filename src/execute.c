@@ -29,6 +29,13 @@ int run_command(tokenlist *args) {
     info();
     return SUCCESS;
   }
+  forcmd("finfo") {
+    if (args->size == 2)
+      finfo(args->items[1]);
+    else
+      params("finfo", "[file or directory name]");
+    return SUCCESS;
+  }
   forcmd("ls") {
     list_directory();
     return SUCCESS;
