@@ -3,6 +3,26 @@
 #include "../include/read.h"
 #include <string.h>
 
+/*
+ * Copies src[start .. end) into dst up to dst_cap bytes.
+ * Returns bytes copied, or 0 on invalid arguments/bounds.
+ */
+size_t get_substring(
+    const char *src, size_t src_len, size_t start, size_t end, char *dst, size_t dst_cap
+) {
+    if (src == NULL || dst == NULL || start >= end || end > src_len || dst_cap == 0) {
+        return 0;
+    }
+
+    size_t slice_len = end - start;
+    if (slice_len > dst_cap) {
+        slice_len = dst_cap;
+    }
+
+    memcpy(dst, src + start, slice_len);
+    return slice_len;
+}
+
 bool find_file_or_directory(FILE* fp, char* name, SNDE* result, unsigned int *offset) {
     if(find_entry(fp, name, false, result, offset)) {
         return true;
@@ -74,11 +94,26 @@ void write(char* source, char* data) {
     }
     fclose(fp);
 
-    char DATA[strlen(data)-2] = strncpy();
+    int data_len = strlen(data) - 2;
+    char DATA[data_len];
+    get_substring(data, strlen(data), 1, strlen(data) - 1, DATA, data_len);
 
     unsigned int remainder = BytesPerClus - (open_file_table[target].offset % BytesPerClus);
+    unsigned int write_idx;
+    if (data_len <= remainder) {
+        fwrite(DATA, sizeof(char), data_len, open_file_table[target].o_fp);
+        open_file_table[target].offset += data_len;
+    }
+    else {
+        fwrite(DATA, sizeof(char), remainder, open_file_table[target].o_fp);
+        open_file_table[target].offset += remainder;
+        fpToNextClus(open_file_table[target].o_fp);
 
 
-
-
+        write_idx = remainder - 1;
+    }
+    //while (write_idx < data_len) {
+    //    if ()
+    //}
 }
+
