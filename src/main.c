@@ -1,6 +1,7 @@
 #include "../include/execute.h"
 #include "../include/fat32.h"
 #include "../include/lexer.h"
+#include "../include/create.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -35,13 +36,12 @@ void info() {
   printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
   printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
   // TEST
-  // printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
-  // printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
-  // extern unsigned int dataClusPos(unsigned int);
-  // extern unsigned int fatEntPos(unsigned int);
-  // printf("\n\nCurrent cluster: %d\n", currentCluster);
-  // printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
-  // printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
+  printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+  printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+  printf("\n\nCurrent cluster: %d\n", currentCluster);
+  printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
+  printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
+  printf("Allocated clusters : %d\n", clusLen(currentCluster));
 }
 
 // "Mounts" the image (initializes data)
