@@ -94,7 +94,7 @@ unsigned int getClusInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster);
  *
  * FREE THE STRING WHEN DONE
  */
-char *legalizeDirName(char *dirname);
+char *legalizeDirName(char *dirname, char mode);
 
 /* Backend of mkdir() and creat()
  * Returns the allocated cluster (or 0 if there was an error)

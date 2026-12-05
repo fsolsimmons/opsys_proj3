@@ -212,25 +212,31 @@ unsigned int getClusInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster) {
 }
 
 /* Converts user provided dir name into a fat32 legal name.
- * Prints errors when illegal names given, and returns NULL.
+ * When illegal name given, returns NULL.
+ * mode:
+ * - 'e': print errors
+ * - 'n': does not print errors
  *
  * FREE THE STRING WHEN DONE
  */
-char *legalizeDirName(char *dirname) {
+char *legalizeDirName(char *dirname, char mode) {
     /* Check name size
      * ternary checks against name size without a dot */
     if ((strchr(dirname, '.') == NULL ? strlen(dirname) : strlen(dirname) - 1) >
             DIR_MAX_NAME_SZ) {
-        printf("ERROR: Name too long\n");
+        if (mode == 'e')
+            printf("ERROR: Name too long\n");
         return NULL;
     }
     switch (strlen(dirname)) {
         case 0:
-            printf("Error: Empty File/Dir name\n");
+            if (mode == 'e')
+                printf("Error: Empty File/Dir name\n");
             return NULL;
         case 1:
             if (dirname[0] == '.') {
-                printf("Error: '.' is not a valid File/Dir name\n");
+                if (mode == 'e')
+                    printf("Error: '.' is not a valid File/Dir name\n");
                 return NULL;
             }
     }
@@ -250,7 +256,8 @@ char *legalizeDirName(char *dirname) {
                 foundDot = 1;
                 continue;
             } else {
-                printf("Error: Illegal '.' in File/Dir name\n");
+                if (mode == 'e')
+                    printf("Error: Illegal '.' in File/Dir name\n");
                 free(newName);
                 return NULL;
             }
@@ -261,7 +268,8 @@ char *legalizeDirName(char *dirname) {
             else
                 newName[len++] = c;
         } else {
-            printf("Error: Illegal char '%c' in File/Dir name\n", c);
+            if (mode == 'e')
+                printf("Error: Illegal char '%c' in File/Dir name\n", c);
             free(newName);
             return NULL;
         }
@@ -279,7 +287,7 @@ char *legalizeDirName(char *dirname) {
  */
 unsigned int _mkFileOrDir(char *dirname, char mode) {
     /* Check name */
-    dirname = legalizeDirName(dirname);
+    dirname = legalizeDirName(dirname, 'e');
     if (dirname == NULL)
         return 0;
     /* Check for name collisions */
@@ -340,7 +348,7 @@ void creat(char *fname) {
 }
 
 void finfo(char *fname) {
-    unsigned int cluster = getClusInDir(legalizeDirName(fname), currentCluster);
+    unsigned int cluster = getClusInDir(legalizeDirName(fname, 'e'), currentCluster);
     if (cluster == 0) {
         printf("ERROR: File/dir not found\n");
         return;
