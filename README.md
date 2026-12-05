@@ -45,6 +45,8 @@ filesys/
 │ ├── fat32.c
 │ ├── main.c
 │ ├── create.c
+│ ├── update.c
+│ ├── read.c
 │ ├── nav.c
 │ ├── remove.c
 │ └── execute.c
@@ -55,6 +57,8 @@ filesys/
 │ ├── bpb.h
 │ ├── execute.h
 │ ├── create.h
+│ ├── update.h
+│ ├── read.h
 │ ├── remove.h
 │ ├── nav.h
 │ └── snde.h
