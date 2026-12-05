@@ -43,7 +43,6 @@ void read(char* filename, unsigned long size) {
     if (size < remainder) {
         fread(stdout, 1, size, open_file_table[target].o_fp);
         open_file_table[target].offset += size;
-        fclose(fp);
         return;
     }
     else {
@@ -125,7 +124,7 @@ void lseek(char* filename, unsigned long offset) {
     unsigned int file_size = open_file_table[target].entry.DIR_FileSize;
 
     if (offset > open_file_table[target].entry.DIR_FileSize) {
-        printf("Offset %d is larger than file size %d", offset,
+        printf("Offset %ld is larger than file size %d", offset,
             open_file_table[target].entry.DIR_FileSize);
         //set offset to EOF
         open_file_table[target].offset = open_file_table[target].entry.DIR_FileSize - 1;
