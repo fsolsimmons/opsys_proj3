@@ -291,8 +291,10 @@ unsigned int _mkFileOrDir(char *dirname, char mode) {
     if (dirname == NULL)
         return 0;
     /* Check for name collisions */
-    if (getSNDEInDir(dirname, currentCluster)) {
+    FILE* fp = getSNDEInDir(dirname, currentCluster);
+    if (fp != NULL) {
         printf("Error: File/Dir %s already exists\n", dirname);
+        fclose(fp);
         free(dirname);
         return 0;
     }
@@ -304,7 +306,7 @@ unsigned int _mkFileOrDir(char *dirname, char mode) {
         return 0;
     }
     /* Get empty entry from parent directory or grow it */
-    FILE *fp = getEmptyDirEnt(currentCluster);
+    fp = getEmptyDirEnt(currentCluster);
     if (fp == NULL) {
         unsigned int growClus = fgrow(currentCluster);
         fp = getEmptyDirEnt(currentCluster);

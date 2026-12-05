@@ -75,7 +75,7 @@ bool mount() {
 
 // Unmounts the image (destructs data)
 // Close any open file pointers here
-void umount() {}
+void umount() {return;}
 
 // Displays the user prompt and handles the input
 int prompt() {
