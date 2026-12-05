@@ -11,10 +11,51 @@ void remove_orphan(FILE *fp, SNDE orphan, unsigned int orphan_offset) {
     freeCluster(data);
     data = next;
   }
+
   orphan.DIR_Name[0] = 0xE5;
   unsigned long orig_pos = ftell(fp);
   fseek(fp, orphan_offset, SEEK_SET);
   fwrite(&orphan, sizeof(SNDE), 1, fp);
+  fseek(fp, orig_pos, SEEK_SET);
+
+  unsigned int dir_cluster = currentCluster;
+  unsigned int prev = 0;
+
+  // locate cluster that the entry is in and check if it is empty
+  while (dir_cluster >= 2 && dir_cluster < MaxValidClusInclRes) {
+    //    printf("CHecking cluster %i\n", dir_cluster);
+    // calc offset in bytes to compare to orphan
+    unsigned int cluster_offset =
+        SecToBytes(FirstDataSec + (dir_cluster - 2) * bpb.BPB_SecPerClus);
+    // check if orphan is in that cluster
+    if (orphan_offset >= cluster_offset &&
+        orphan_offset < cluster_offset + BytesPerClus) {
+      //    printf("Found entry cluster\n");
+      if (prev == 0)
+        return; // can't free first cluster
+      fseek(fp, cluster_offset, SEEK_SET);
+      for (int i = 0; i < BytesPerClus / sizeof(SNDE); ++i) {
+        //    printf("checking entries\n");
+        SNDE entry;
+        if (!fread(&entry, sizeof(SNDE), 1, fp)) {
+          fseek(fp, orig_pos, SEEK_SET);
+          return;
+        }
+        if (entry.DIR_Name[0] != 0xE5 && entry.DIR_Name[0] != 0x00) {
+          fseek(fp, orig_pos, SEEK_SET);
+          return;
+        }
+      }
+      printf("removing cluster cuz directory is empty\n");
+      freeCluster(dir_cluster);
+      uint32_t empty = 0xFFFFFFF8;
+      fseek(fp, SecToBytes(FirstFatSec) + dir_cluster * sizeof(uint32_t),
+            SEEK_SET);
+      fwrite(&empty, sizeof(uint32_t), 1, fp);
+    }
+    prev = dir_cluster;
+    dir_cluster = nextCluster(dir_cluster);
+  }
   fseek(fp, orig_pos, SEEK_SET);
 }
 

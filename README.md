@@ -1,11 +1,11 @@
 # FAT32 File System Utility
 
-[Description]
+A simple Shell-like interface for interacting with FAT32 `.iso` files.
 
 ## Group Members
 - **Niko Krinos**: jdk23e@fsu.edu
-- **Austin Works**: ???@fsu.edu
-- **Mason Simmons**: ???@fsu.edu
+- **Austin Works**: aw20b@fsu.edu
+- **Mason Simmons**: ms24w@fsu.edu
 ## Division of Labor
 
 ### Part 1: Mounting the Image
@@ -44,6 +44,9 @@ filesys/
 │ ├── lexer.c
 │ ├── fat32.c
 │ ├── main.c
+│ ├── create.c
+│ ├── nav.c
+│ ├── remove.c
 │ └── execute.c
 │
 ├── include/
@@ -51,6 +54,9 @@ filesys/
 │ ├── fat32.h
 │ ├── bpb.h
 │ ├── execute.h
+│ ├── create.h
+│ ├── remove.h
+│ ├── nav.h
 │ └── snde.h
 │
 ├── README.md
@@ -59,30 +65,21 @@ filesys/
 ## How to Compile & Execute
 
 ### Requirements
-- **Compiler**: e.g., `gcc` for C/C++, `rustc` for Rust.
-- **Dependencies**: List any libraries or frameworks necessary (rust only).
+ - **Compiler**: `gcc`.
+ - **Dependencies**: None! Only Standard C Libraries used.
 
 ### Compilation
-For a C/C++ example:
+To just compile the code run:
 ```bash
 make
 ```
-This will build the executable in ...
+This will build the executable in /bin/filesys
 ### Execution
 ```bash
 make run
 ```
-This will run the program ...
-
-## Bugs
-- **Bug 1**: This is bug 1.
-- **Bug 2**: This is bug 2.
-- **Bug 3**: This is bug 3.
-
-## Extra Credit
-- **Extra Credit 1**: [Extra Credit Option]
-- **Extra Credit 2**: [Extra Credit Option]
-- **Extra Credit 3**: [Extra Credit Option]
+This will run the program on a file called `fat32.iso` in the current directory.
+If you would like to run it on a custom file just run the `filesys` executable with the first parameter being the path to the fat32 iso.
 
 ## Considerations
-[Description]
+ - This program does not handle long name entries.

@@ -302,7 +302,7 @@ bool find_entry(FILE *fp, char *filename, bool dir, SNDE *result,
       if (!dir && entry.DIR_Attr & ATTR_DIRECTORY)
         continue;
 
-      if (fix_short_name(entry.DIR_Name, name) && strcmp(filename, name) == 0) {
+      if (fix_short_name((char*)entry.DIR_Name, name) && strcmp(filename, name) == 0) {
 
         *result = entry;
         *result_offset = ftell(fp) - sizeof(SNDE);
