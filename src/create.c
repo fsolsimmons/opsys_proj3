@@ -163,10 +163,11 @@ SNDE mkDirEnt(const char *dirname, unsigned int cluster, char mode) {
   return entry;
 }
 
-/* Returns 0 if the given name does not exist in the directory
+/* Returns 0 if the given name does not exist in the directory or
+ * the cluster where it lies if it is found
  * Excludes longName entries from the search
  */
-int nameExistsInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster) {
+unsigned int nameExistsInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster) {
   FILE *fp = fopenAt(dataClusPos(dirCluster));
   SNDE entry;
   forClusInFile(fp) {
@@ -182,7 +183,7 @@ int nameExistsInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster) {
         }
         if (equal) {
           fclose(fp);
-          return 1;
+          return (((unsigned int)entry.DIR_FstClusHI) << 16) | (unsigned int) entry.DIR_FstClusLO;
         }
       }
     }
@@ -193,8 +194,6 @@ int nameExistsInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster) {
 
 /* Converts user provided dir name into a fat32 legal name.
  * Prints errors when illegal names given, and returns NULL.
- *
- * Also checks current cluster for name collisions
  *
  * FREE THE STRING WHEN DONE
  */
@@ -252,12 +251,6 @@ char *legalizeDirName(char *dirname) {
   while (len < DIR_MAX_NAME_SZ)
     newName[len++] = SP;
 
-  /* Check for name collisions */
-  if (nameExistsInDir(newName, currentCluster)) {
-    printf("Error: File/Dir %s already exists\n", dirname);
-    free(newName);
-    return NULL;
-  }
 
   return newName;
 }
@@ -270,6 +263,12 @@ unsigned int _mkFileOrDir(char *dirname, char mode) {
   dirname = legalizeDirName(dirname);
   if (dirname == NULL)
     return 0;
+  /* Check for name collisions */
+  if (nameExistsInDir(dirname, currentCluster)) {
+    printf("Error: File/Dir %s already exists\n", dirname);
+    free(dirname);
+    return 0;
+  }
   /* Find free cluster */
   unsigned int cluster = allocateCluster();
   if (cluster == 0) {
@@ -319,6 +318,18 @@ void creat(char *fname) {
   if (!cluster) {
     return;
   }
+}
+
+void finfo(char *fname) {
+    unsigned int cluster = nameExistsInDir(legalizeDirName(fname), currentCluster);
+    if (cluster == 0) {
+        printf("ERROR: File/dir not found\n");
+        return;
+    }
+    printf("\ncluster: %d\n", cluster);
+    printf("datapos: %d\n", dataClusPos(cluster));
+    printf("fatpos: %d\n", fatEntPos(cluster));
+    printf("allctd: %d\n", clusLen(cluster));
 }
 
 unsigned int clusLen(unsigned int cluster) {

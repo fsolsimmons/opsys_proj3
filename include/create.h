@@ -72,10 +72,12 @@ unsigned int fgrow(unsigned int cluster);
  */
 SNDE mkDirEnt(const char *dirname, unsigned int cluster, char mode);
 
-/* Returns 0 if the given name does not exist in the directory
+/* Returns 0 if the given name does not exist in the directory or
+ * the cluster where it lies if it is found
  * Excludes longName entries from the search
  */
-int nameExistsInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster);
+unsigned int nameExistsInDir(char name[DIR_MAX_NAME_SZ],
+                             unsigned int dirCluster);
 
 /* Converts user provided dir name into a fat32 legal name.
  * Prints errors when illegal names given, and returns NULL.
@@ -99,3 +101,6 @@ void creat(char *fname);
 
 /* Get the number of clusters in a chain, starting from the given cluster */
 unsigned int clusLen(unsigned int cluster);
+
+/* get some info about a file/dir */
+void finfo(char* name);
