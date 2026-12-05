@@ -320,3 +320,14 @@ void creat(char *fname) {
     return;
   }
 }
+
+unsigned int clusLen(unsigned int cluster) {
+    FILE* fp = fopenAt(dataClusPos(cluster));
+    unsigned int size = 0;
+    forClusInFile(fp) {
+        fseek(fp, BytesPerClus, SEEK_CUR); // places the cursor where fpToNextClus expects
+        size++;
+    }
+    fclose(fp);
+    return size;
+}

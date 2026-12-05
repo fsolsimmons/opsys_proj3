@@ -1,8 +1,10 @@
 #include "../include/execute.h"
 #include "../include/fat32.h"
 #include "../include/lexer.h"
+#include "../include/create.h"
 #include <stdio.h>
 #include <string.h>
+#include "read.h"
 
 #define EXIT -1
 #define NOTFOUND 0
@@ -10,10 +12,12 @@
 
 // Name of the ISO
 char *fname;
-// currnet path inside the ISO
+// current path inside the ISO
 char *path;
 // BIOS parameter block, note that any char* are in big endian
 BPB bpb;
+//Open File Table
+OPEN_FILE open_file_table[10];
 
 unsigned int currentCluster;
 
@@ -35,13 +39,12 @@ void info() {
   printf("Size of Image (bytes): %i\n", SecToBytes(bpb.BPB_TotSec32));
   printf("Root Cluster: %i\n\n", bpb.BPB_RootClus);
   // TEST
-  // printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
-  // printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
-  // extern unsigned int dataClusPos(unsigned int);
-  // extern unsigned int fatEntPos(unsigned int);
-  // printf("\n\nCurrent cluster: %d\n", currentCluster);
-  // printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
-  // printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
+  printf("firstFATSec(bytes): %d\n", SecToBytes(FirstFatSec));
+  printf("firstDataSec(bytes): %d\n", SecToBytes(FirstDataSec));
+  printf("\n\nCurrent cluster: %d\n", currentCluster);
+  printf("Current clus datapos: %d\n", dataClusPos(currentCluster));
+  printf("Current clus fatpos: %d\n", fatEntPos(currentCluster));
+  printf("Allocated clusters : %d\n", clusLen(currentCluster));
 }
 
 // "Mounts" the image (initializes data)

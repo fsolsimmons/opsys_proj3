@@ -2,8 +2,10 @@
 #include "../include/create.h"
 #include "../include/nav.h"
 #include "../include/remove.h"
+#include "../include/read.h"
 #include "../include/update.h"
 #include <string.h>
+#include <stdlib.h>
 
 // signal to exit program
 #define EXIT -1
@@ -51,6 +53,65 @@ int run_command(tokenlist *args) {
       creat(args->items[1]);
     else
       params("creat", "[new filename]");
+    return SUCCESS;
+  }
+  forcmd("open") {
+    if (args->size == 3) {
+      open(args->items[1], args->items[2]);
+    }
+    else {
+      params("open", "[filename]");
+    }
+    return SUCCESS;
+  }
+  forcmd("close") {
+    if (args->size == 2) {
+      close(args->items[1]);
+    }
+    else {
+      params("close", "[filename]");
+    }
+    return SUCCESS;
+  }
+  forcmd("read") {
+    if (args->size == 3) {
+      if (args->items[2][0] == '-') {
+        printf("Eat a dick");
+      }
+      else {
+        read(args->items[1], strtoul(args->items[2], 0, 10));
+      }
+    }
+    else {
+      params("read", "[filename] [bytes to read]");
+    }
+    return SUCCESS;
+  }
+  forcmd("lseek") {
+    if (args->size == 3) {
+      if (args->items[2][0] == '-') {
+        printf("Eat a dick");
+      }
+      else {
+        lseek(args->items[1], strtoul(args->items[2], 0, 10));
+      }
+    }
+    else {
+      params("lseek", "[filename] [new offset]");
+    }
+    return SUCCESS;
+  }
+  forcmd("size") {
+    if (args->size == 2) {
+      size(args->items[1]);
+    }
+    else {
+      params("size", "[filename]");
+    }
+    return SUCCESS;
+  }
+  forcmd("lsof") {
+    lsof();
     return SUCCESS;
   }
   forcmd("rm") {
