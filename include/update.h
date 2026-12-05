@@ -1,3 +1,4 @@
+#pragma once
 #include "fat32.h"
 
 #define r 0
@@ -7,6 +8,6 @@
 extern char *path;
 extern char *fname;
 
-void mv(char* src, char* dst);
+void mv(char *src, char *dst);
 
-void write(char* src, char* data);
+void write(char *src, char *data);

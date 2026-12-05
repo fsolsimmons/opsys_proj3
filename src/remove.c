@@ -77,7 +77,7 @@ void rm(char *filename) {
 }
 
 // finds and deletes an empty directory with name dirname
-void removedir(char *dirname) {
+bool removedir(char *dirname) {
   FILE *fp = fopen(fname, RW);
   unsigned int count;
   unsigned int offset;
@@ -91,7 +91,7 @@ void removedir(char *dirname) {
   if (dir == false) {
     printf("Error: directory non-existant\n");
     fclose(fp);
-    return;
+    return false;
   }
 
   SNDE *entries = get_directory_entries(fp, FstClus(dir_entry), &count);
@@ -102,7 +102,7 @@ void removedir(char *dirname) {
       printf("Error: directory is not empty.\n");
       fclose(fp);
       free(entries);
-      return;
+      return false;
     }
   }
 
@@ -113,4 +113,6 @@ void removedir(char *dirname) {
   remove_orphan(fp, dir_entry, offset);
 
   fclose(fp);
+
+  return true;
 }
