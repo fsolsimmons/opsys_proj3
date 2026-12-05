@@ -96,3 +96,6 @@ void mkdir(char *dirname);
 
 /* Create a file in the currentDirectory */
 void creat(char *fname);
+
+/* Get the number of clusters in a chain, starting from the given cluster */
+unsigned int clusLen(unsigned int cluster);
