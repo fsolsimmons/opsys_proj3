@@ -40,5 +40,6 @@ void lsof();
 
 void size(char* filename);
 
-void lseek(char* filename, unsigned int offset);
+void lseek(char* filename, unsigned long offset);
 
+void read(char* filename, unsigned long size);
