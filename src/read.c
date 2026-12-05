@@ -40,7 +40,7 @@ void read(char* filename, unsigned long size) {
     //Remaining readable bytes in cluster from current offset
     unsigned int remainder = BytesPerClus - (open_file_table[target].offset % BytesPerClus);
 
-    if (size < remainder) {
+    if (size <= remainder) {
         fread(stdout, 1, size, open_file_table[target].o_fp);
         open_file_table[target].offset += size;
         return;

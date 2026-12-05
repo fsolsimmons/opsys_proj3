@@ -9,4 +9,4 @@ void remove_orphan(FILE *fp, SNDE orphan, unsigned int orphan_offset);
 
 void rm(char *filename);
 
-void removedir(char *dirname);
+bool removedir(char *dirname);
