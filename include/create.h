@@ -23,6 +23,9 @@ extern unsigned int currentCluster;
 /* Gets the byte position of the data cluster corresponding to the fatEntNum. */
 unsigned int dataClusPos(unsigned int fatEntNum);
 
+/* Returns the cluster of the SNDE */
+unsigned int sndeClus(SNDE entry);
+
 /* Returns 0 when the SNDE is not empty. */
 int dirEntIsEmpty(SNDE entry);
 
@@ -72,12 +75,17 @@ unsigned int fgrow(unsigned int cluster);
  */
 SNDE mkDirEnt(const char *dirname, unsigned int cluster, char mode);
 
-/* Returns 0 if the given name does not exist in the directory or
- * the cluster where it lies if it is found
+/* Returns a file pointer to the SNDE entry matching the given name,
+ * or NULL if the name was not found.
  * Excludes longName entries from the search
  */
-unsigned int nameExistsInDir(char name[DIR_MAX_NAME_SZ],
-                             unsigned int dirCluster);
+FILE* getSNDEInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster);
+
+/* Returns a the cluster of an entry matching the given name,
+ * or 0 if the name was not found.
+ * Excludes longName entries from the search
+ */
+unsigned int getClusInDir(char name[DIR_MAX_NAME_SZ], unsigned int dirCluster);
 
 /* Converts user provided dir name into a fat32 legal name.
  * Prints errors when illegal names given, and returns NULL.
@@ -86,7 +94,7 @@ unsigned int nameExistsInDir(char name[DIR_MAX_NAME_SZ],
  *
  * FREE THE STRING WHEN DONE
  */
-char *legalizeDirName(char *dirname);
+char *legalizeDirName(char *dirname, char mode);
 
 /* Backend of mkdir() and creat()
  * Returns the allocated cluster (or 0 if there was an error)

@@ -4,6 +4,7 @@
 #include "../include/remove.h"
 #include "../include/read.h"
 #include "../include/update.h"
+#include "../include/extra_credit.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -28,6 +29,13 @@ int run_command(tokenlist *args) {
   forcmd("exit") { return EXIT; }
   forcmd("info") {
     info();
+    return SUCCESS;
+  }
+  forcmd("dump") {
+    if (args->size == 2)
+      dump(args->items[1]);
+    else
+      params("dump", "[file or directory name]");
     return SUCCESS;
   }
   forcmd("finfo") {
